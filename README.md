@@ -1,4 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI UI Agent - Real-time Web UI Development Tool
+
+A modern, real-time AI-powered web UI development tool that allows users to create beautiful user interfaces by simply chatting with an AI agent. Built with Next.js 15, React 19, and Material Design principles.
+
+## Features
+
+- 🤖 **AI-Powered UI Generation**: Describe your UI needs in natural language and get real-time generated components
+- 🎨 **Modern Design**: Built with Material Design principles and Tailwind CSS
+- 📱 **Responsive Layout**: Split-panel design with chat on the left and live preview on the right
+- 🌓 **Dark Mode Support**: Seamless dark/light mode switching
+- 📱 **Mobile-First**: Responsive design that works on all device sizes
+- ⚡ **Real-time Updates**: See your UI changes instantly as you chat with the AI
+- 🔧 **Code Preview**: View the generated code alongside the visual preview
+- 📱 **Device Preview**: Test your UI across different screen sizes (mobile, tablet, desktop)
+
+## Tech Stack
+
+- **Framework**: Next.js 15 with App Router
+- **React**: React 19
+- **Styling**: Tailwind CSS + Material UI components
+- **TypeScript**: Full TypeScript support
+- **Icons**: Lucide React icons
+- **State Management**: React hooks
 
 ## Getting Started
 
