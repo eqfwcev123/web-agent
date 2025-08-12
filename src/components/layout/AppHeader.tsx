@@ -1,43 +1,188 @@
-'use client'
+'use client';
 
-import React from 'react'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Bot, Sparkles, Code, Palette } from 'lucide-react'
+import React from 'react';
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  IconButton,
+  Box,
+  Chip,
+  useTheme as useMuiTheme,
+} from '@mui/material';
+import {
+  Brightness4 as DarkModeIcon,
+  Brightness7 as LightModeIcon,
+  BrightnessAuto as AutoModeIcon,
+  Code as CodeIcon,
+  GitHub as GitHubIcon,
+  AutoAwesome as AIIcon,
+  Palette as PaletteIcon,
+} from '@mui/icons-material';
+import { useTheme } from '@/theme/ThemeProvider';
 
 export function AppHeader() {
+  const muiTheme = useMuiTheme();
+  const { themeMode, setThemeMode } = useTheme();
+
+  const cycleTheme = () => {
+    const modes = ['light', 'dark', 'system'] as const;
+    const currentIndex = modes.indexOf(themeMode);
+    const nextIndex = (currentIndex + 1) % modes.length;
+    setThemeMode(modes[nextIndex]);
+  };
+
+  const getThemeIcon = () => {
+    switch (themeMode) {
+      case 'light':
+        return <LightModeIcon />;
+      case 'dark':
+        return <DarkModeIcon />;
+      case 'system':
+        return <AutoModeIcon />;
+    }
+  };
+
   return (
-    <Card className="w-full rounded-none border-0 border-b">
-      <div className="flex items-center justify-between p-4 lg:px-6">
-        <div className="flex items-center space-x-3">
-          <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg">
-            <Bot className="h-6 w-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+    <AppBar 
+      position="static" 
+      elevation={1}
+      sx={{
+        backgroundColor: muiTheme.palette.surface.container,
+        color: muiTheme.palette.text.primary,
+        borderBottom: `1px solid ${muiTheme.palette.outline.variant}`,
+      }}
+    >
+      <Toolbar sx={{ minHeight: '64px !important' }}>
+        {/* Logo and Title */}
+        <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
+          <Box
+            sx={{
+              width: 40,
+              height: 40,
+              borderRadius: 2,
+              background: `linear-gradient(135deg, ${muiTheme.palette.primary.main}, ${muiTheme.palette.secondary.main})`,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              mr: 2,
+            }}
+          >
+            <CodeIcon sx={{ color: 'white', fontSize: 24 }} />
+          </Box>
+          <Box>
+            <Typography 
+              variant="h6" 
+              component="div" 
+              sx={{ 
+                fontWeight: 600,
+                background: `linear-gradient(135deg, ${muiTheme.palette.primary.main}, ${muiTheme.palette.secondary.main})`,
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                lineHeight: 1.2,
+              }}
+            >
               AI UI Agent
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            </Typography>
+            <Typography 
+              variant="caption" 
+              sx={{ 
+                color: muiTheme.palette.text.secondary,
+                display: 'block',
+                lineHeight: 1,
+              }}
+            >
               Real-time UI Development Tool
-            </p>
-          </div>
-        </div>
-        
-        <div className="hidden md:flex items-center space-x-2">
-          <div className="flex items-center space-x-1 px-3 py-1 bg-blue-50 dark:bg-blue-950 rounded-full">
-            <Sparkles className="h-4 w-4 text-blue-600" />
-            <span className="text-sm font-medium text-blue-700 dark:text-blue-300">AI Powered</span>
-          </div>
-          <div className="flex items-center space-x-1 px-3 py-1 bg-green-50 dark:bg-green-950 rounded-full">
-            <Code className="h-4 w-4 text-green-600" />
-            <span className="text-sm font-medium text-green-700 dark:text-green-300">Live Code</span>
-          </div>
-          <div className="flex items-center space-x-1 px-3 py-1 bg-purple-50 dark:bg-purple-950 rounded-full">
-            <Palette className="h-4 w-4 text-purple-600" />
-            <span className="text-sm font-medium text-purple-700 dark:text-purple-300">Modern UI</span>
-          </div>
-        </div>
-      </div>
-    </Card>
-  )
+            </Typography>
+          </Box>
+        </Box>
+
+        {/* Feature Chips - Hidden on mobile */}
+        <Box sx={{ 
+          display: { xs: 'none', md: 'flex' }, 
+          alignItems: 'center', 
+          gap: 1,
+          mr: 2,
+        }}>
+          <Chip
+            icon={<AIIcon sx={{ fontSize: 16 }} />}
+            label="AI Powered"
+            size="small"
+            sx={{
+              backgroundColor: muiTheme.palette.primary.light,
+              color: muiTheme.palette.primary.dark,
+              fontWeight: 500,
+              '& .MuiChip-icon': {
+                color: muiTheme.palette.primary.main,
+              },
+            }}
+          />
+          <Chip
+            icon={<CodeIcon sx={{ fontSize: 16 }} />}
+            label="Live Code"
+            size="small"
+            sx={{
+              backgroundColor: muiTheme.palette.success.light,
+              color: muiTheme.palette.success.dark,
+              fontWeight: 500,
+              '& .MuiChip-icon': {
+                color: muiTheme.palette.success.main,
+              },
+            }}
+          />
+          <Chip
+            icon={<PaletteIcon sx={{ fontSize: 16 }} />}
+            label="Modern UI"
+            size="small"
+            sx={{
+              backgroundColor: muiTheme.palette.secondary.light,
+              color: muiTheme.palette.secondary.dark,
+              fontWeight: 500,
+              '& .MuiChip-icon': {
+                color: muiTheme.palette.secondary.main,
+              },
+            }}
+          />
+        </Box>
+
+        {/* Action Buttons */}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <IconButton
+            onClick={cycleTheme}
+            color="inherit"
+            sx={{
+              color: muiTheme.palette.text.secondary,
+              '&:hover': {
+                backgroundColor: muiTheme.palette.action.hover,
+                color: muiTheme.palette.text.primary,
+              },
+              transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
+            title={`Theme: ${themeMode}`}
+          >
+            {getThemeIcon()}
+          </IconButton>
+          
+          <IconButton
+            color="inherit"
+            href="https://github.com/eqfwcev123/web-agent"
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{
+              color: muiTheme.palette.text.secondary,
+              '&:hover': {
+                backgroundColor: muiTheme.palette.action.hover,
+                color: muiTheme.palette.text.primary,
+              },
+              transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
+            title="View on GitHub"
+          >
+            <GitHubIcon />
+          </IconButton>
+        </Box>
+      </Toolbar>
+    </AppBar>
+  );
 }

@@ -3,12 +3,13 @@ export interface ChatMessage {
   content: string;
   role: 'user' | 'assistant';
   timestamp: Date;
+  imageFile?: File; // For image upload support
 }
 
 export interface UIComponent {
   id: string;
   type: string;
-  props: Record<string, any>;
+  props: Record<string, unknown>;
   children?: UIComponent[];
 }
 

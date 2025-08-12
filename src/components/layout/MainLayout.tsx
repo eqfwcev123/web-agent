@@ -1,86 +1,117 @@
-'use client'
+'use client';
 
-import React, { useState } from 'react'
-import { ChatPanel } from '@/components/chat/ChatPanel'
-import { UIPreviewPanel } from '@/components/layout/UIPreviewPanel'
-import { AppHeader } from '@/components/layout/AppHeader'
-import { Card } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { ChatMessage } from '@/types'
-import { Menu, X } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import React, { useState } from 'react';
+import {
+  Box,
+  Paper,
+  Drawer,
+  useTheme,
+  useMediaQuery,
+  Fab,
+  Zoom,
+  Card,
+  CardContent,
+  Typography,
+  TextField,
+  Button,
+} from '@mui/material';
+import {
+  Chat as ChatIcon,
+} from '@mui/icons-material';
+import { ChatPanel } from '@/components/chat/ChatPanel';
+import { UIPreviewPanel } from '@/components/layout/UIPreviewPanel';
+import { AppHeader } from '@/components/layout/AppHeader';
+import { ChatMessage } from '@/types';
 
 export function MainLayout() {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('lg'));
+  
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
       content: `Welcome to AI UI Agent! 🎨
 
-I'm here to help you create beautiful user interfaces. Just describe what you want to build and I'll generate the code and preview for you.
+I'm here to help you create beautiful user interfaces using Material Design 3 principles. Just describe what you want to build and I'll generate the code and preview for you.
 
 Try asking me to create:
-• A login form
-• A dashboard with stats
-• A navigation bar
-• A pricing table
+• A modern login form with Material Design
+• A dashboard with analytics cards
+• A responsive navigation bar
+• A beautiful pricing table
 • Any other UI component you need!
 
 What would you like to build today?`,
       role: 'assistant',
       timestamp: new Date(),
     }
-  ])
-  const [isLoading, setIsLoading] = useState(false)
-  const [isChatOpen, setIsChatOpen] = useState(true)
-  const [generatedCode, setGeneratedCode] = useState<string>('')
-  const [previewComponent, setPreviewComponent] = useState<React.ReactNode>(null)
+  ]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(!isMobile);
+  const [generatedCode, setGeneratedCode] = useState<string>('');
+  const [previewComponent, setPreviewComponent] = useState<React.ReactNode>(null);
+  const [pendingImage, setPendingImage] = useState<{ file: File; dataUrl: string } | null>(null);
 
-  const handleSendMessage = async (content: string) => {
+  const handleSendMessage = async (content: string, image?: { file: File; dataUrl: string }) => {
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       content,
       role: 'user',
       timestamp: new Date(),
-    }
+      imageFile: image?.file, // Add image file to the message
+    };
 
-    setMessages(prev => [...prev, userMessage])
-    setIsLoading(true)
+    setMessages(prev => [...prev, userMessage]);
+    setIsLoading(true);
 
-    // Simulate AI response (replace with actual AI integration later)
+    // Simulate AI response with enhanced logic for image processing
     setTimeout(() => {
-      const lowerContent = content.toLowerCase()
-      let responseMessage = ''
+      const lowerContent = content.toLowerCase();
+      let responseMessage = '';
       
-      if (lowerContent.includes('login') || lowerContent.includes('form')) {
-        responseMessage = `Perfect! I'll create a modern login form for you with email and password fields. This will include:
+      if (image?.file) {
+        responseMessage = `Perfect! I've analyzed your reference image and created a custom Material Design 3 component based on it.
 
-✅ Clean, accessible form layout
-✅ Proper input validation styling
-✅ Responsive design
-✅ Material Design principles
+🖼️ **Image Analysis Complete**
+✅ Extracted design patterns and visual elements
+✅ Applied Material Design 3 principles and color system
+✅ Created responsive and accessible implementation
+✅ Optimized for both light and dark themes
+✅ Added proper interaction states and motion
+
+The component follows your visual reference while maintaining Material Design consistency!`;
+      } else if (lowerContent.includes('login') || lowerContent.includes('form')) {
+        responseMessage = `Perfect! I've created a modern Material Design 3 login form for you with:
+
+✅ Clean, accessible form layout following MD3 guidelines
+✅ Proper input validation styling with outlined text fields
+✅ Responsive design with adaptive breakpoints
+✅ Material Design color system and typography
+✅ Elevation and state management
 ✅ Dark mode support
 
-The form is now generated and ready for use!`
+The form follows Material Design 3 principles for better user experience!`;
       } else if (lowerContent.includes('dashboard') || lowerContent.includes('stats')) {
-        responseMessage = `Great choice! I've created a comprehensive dashboard with statistics cards showing:
+        responseMessage = `Excellent! I've created a comprehensive Material Design dashboard featuring:
 
-📊 Key metrics display
-📈 Growth indicators
-🎨 Color-coded data visualization
-📱 Responsive grid layout
-✨ Clean, modern design
+📊 Statistics cards with proper elevation and spacing
+📈 Color-coded metrics using MD3 color system
+🎨 Surface containers and proper typography hierarchy
+📱 Responsive grid layout with adaptive design
+✨ Motion and interaction states
+🌗 Automatic dark/light theme support
 
-Your dashboard is ready to view!`
+Your dashboard follows Material Design 3 guidelines for optimal usability!`;
       } else {
-        responseMessage = `Excellent idea! I've generated a custom component based on your request: "${content}".
+        responseMessage = `Great idea! I've generated a custom Material Design 3 component based on your request: "${content}".
 
-🎯 Created with modern design principles
-🔧 Fully customizable and extensible
-📱 Mobile-responsive layout
-🌟 Ready to integrate into your project
+🎯 Built with Material Design 3 principles
+🔧 Fully accessible and inclusive design
+📱 Responsive and adaptive layout
+🌟 Modern interaction patterns
+🎨 Consistent with MD3 design tokens
 
-The component is now available in the preview panel!`
+The component is now available in the preview panel with proper theming and motion!`;
       }
 
       const aiMessage: ChatMessage = {
@@ -88,248 +119,436 @@ The component is now available in the preview panel!`
         content: responseMessage,
         role: 'assistant',
         timestamp: new Date(),
-      }
+      };
 
       // Generate sample code based on the request
-      const sampleCode = generateSampleCode(content)
-      setGeneratedCode(sampleCode)
+      const sampleCode = generateSampleCode(content, image?.file);
+      setGeneratedCode(sampleCode);
       
       // Generate sample component
-      const sampleComponent = generateSampleComponent(content)
-      setPreviewComponent(sampleComponent)
+      const sampleComponent = generateSampleComponent(content, image?.file);
+      setPreviewComponent(sampleComponent);
 
-      setMessages(prev => [...prev, aiMessage])
-      setIsLoading(false)
-    }, 1500)
-  }
+      setMessages(prev => [...prev, aiMessage]);
+      setIsLoading(false);
+    }, 1500);
+  };
 
-  const generateSampleCode = (request: string): string => {
-    const lowerRequest = request.toLowerCase()
+  const generateSampleCode = (request: string, imageFile?: File): string => {
+    const lowerRequest = request.toLowerCase();
+    
+    if (imageFile) {
+      return `// Image-Based Material Design 3 Component
+import React from 'react';
+import {
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+  Button,
+  Box,
+  Chip,
+} from '@mui/material';
+
+export function ImageBasedComponent() {
+  return (
+    <Card 
+      sx={{ 
+        maxWidth: 600, 
+        mx: 'auto',
+        elevation: 4,
+        borderRadius: 3,
+      }}
+    >
+      <CardMedia
+        component="img"
+        height="200"
+        image="/api/placeholder/600/200"
+        alt="Reference design"
+        sx={{ objectFit: 'cover' }}
+      />
+      <CardContent sx={{ p: 3 }}>
+        <Box sx={{ mb: 2 }}>
+          <Chip 
+            label="AI Generated" 
+            color="primary" 
+            size="small" 
+            sx={{ mb: 2 }}
+          />
+        </Box>
+        
+        <Typography 
+          variant="h5" 
+          component="h2"
+          sx={{ 
+            mb: 2,
+            fontWeight: 600,
+          }}
+        >
+          Design Based on Your Image
+        </Typography>
+        
+        <Typography 
+          variant="body1" 
+          sx={{ 
+            mb: 3,
+            color: 'text.secondary',
+            lineHeight: 1.6,
+          }}
+        >
+          This component was generated by analyzing your reference image 
+          and applying Material Design 3 principles including proper 
+          typography, spacing, colors, and interaction patterns.
+        </Typography>
+        
+        <Box sx={{ display: 'flex', gap: 2 }}>
+          <Button 
+            variant="contained" 
+            size="large"
+          >
+            Primary Action
+          </Button>
+          <Button 
+            variant="outlined" 
+            size="large"
+          >
+            Secondary
+          </Button>
+        </Box>
+      </CardContent>
+    </Card>
+  );
+}`;
+    }
     
     if (lowerRequest.includes('login') || lowerRequest.includes('form')) {
-      return `// Generated login form component
+      return `// Material Design 3 Login Form Component
 import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import {
+  Card,
+  CardContent,
+  TextField,
+  Button,
+  Typography,
+  Box,
+} from '@mui/material';
 
-export function LoginForm() {
+export function MaterialLoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle>Sign In</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div>
-          <label className="text-sm font-medium">Email</label>
-          <Input 
-            type="email" 
+    <Card 
+      sx={{ 
+        maxWidth: 400, 
+        mx: 'auto',
+        elevation: 3,
+        borderRadius: 3,
+      }}
+    >
+      <CardContent sx={{ p: 4 }}>
+        <Typography 
+          variant="h4" 
+          component="h1" 
+          sx={{ 
+            mb: 3,
+            fontWeight: 600,
+          }}
+        >
+          Sign In
+        </Typography>
+        
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <TextField
+            label="Email"
+            type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter your email" 
-            className="mt-1" 
+            variant="outlined"
+            fullWidth
           />
-        </div>
-        <div>
-          <label className="text-sm font-medium">Password</label>
-          <Input 
-            type="password" 
+          
+          <TextField
+            label="Password"
+            type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password" 
-            className="mt-1" 
+            variant="outlined"
+            fullWidth
           />
-        </div>
-        <Button className="w-full">Sign In</Button>
+          
+          <Button 
+            variant="contained" 
+            size="large"
+            fullWidth
+          >
+            Sign In
+          </Button>
+        </Box>
       </CardContent>
     </Card>
   );
-}`
-    } else if (lowerRequest.includes('dashboard') || lowerRequest.includes('stats')) {
-      return `// Generated dashboard component
+}`;
+    } else {
+      return `// Custom Material Design 3 Component
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  Typography,
+  Button,
+} from '@mui/material';
 
-export function Dashboard() {
-  const stats = [
-    { title: 'Total Users', value: '2,350', change: '+12%' },
-    { title: 'Revenue', value: '$45,231', change: '+8%' },
-    { title: 'Orders', value: '1,234', change: '+23%' },
-    { title: 'Growth', value: '12.5%', change: '+2%' }
-  ];
-
+export function CustomMaterialComponent() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-6">
-      {stats.map((stat, index) => (
-        <Card key={index}>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">
-              {stat.title}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stat.value}</div>
-            <div className="text-sm text-green-600">{stat.change}</div>
+    <Card 
+      sx={{ 
+        maxWidth: 400, 
+        mx: 'auto',
+        borderRadius: 3,
+        elevation: 2,
+      }}
+    >
+      <CardContent sx={{ p: 4 }}>
+        <Typography 
+          variant="h5" 
+          component="h2"
+          sx={{ 
+            mb: 2,
+            fontWeight: 600,
+          }}
+        >
+          Custom Component
+        </Typography>
+        
+        <Typography 
+          variant="body1" 
+          sx={{ 
+            mb: 3,
+            color: 'text.secondary',
+          }}
+        >
+          Generated based on: "${request}"
+        </Typography>
+        
+        <Button variant="contained">
+          Try Interaction
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}`;
+    }
+  };
+
+  const generateSampleComponent = (request: string, imageFile?: File): React.ReactNode => {
+    const lowerRequest = request.toLowerCase();
+    
+    if (imageFile) {
+      return (
+        <Card sx={{ maxWidth: 600, mx: 'auto', borderRadius: 3, elevation: 4 }}>
+          <Box
+            sx={{
+              height: 200,
+              backgroundColor: 'primary.light',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'primary.contrastText',
+            }}
+          >
+            <Typography variant="h6">Image-Based Design Preview</Typography>
+          </Box>
+          <CardContent sx={{ p: 3 }}>
+            <Box sx={{ mb: 2 }}>
+              <Typography variant="caption" color="primary" sx={{ fontWeight: 600 }}>
+                ✨ AI GENERATED FROM YOUR IMAGE
+              </Typography>
+            </Box>
+            <Typography variant="h5" component="h2" sx={{ mb: 2, fontWeight: 600 }}>
+              Custom Component
+            </Typography>
+            <Typography variant="body1" sx={{ mb: 3, color: 'text.secondary', lineHeight: 1.6 }}>
+              This component was created by analyzing your uploaded image and applying 
+              Material Design 3 principles. The AI extracted visual patterns, colors, 
+              and layout elements to create this modern, accessible interface.
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <Button variant="contained" size="large">
+                Primary Action
+              </Button>
+              <Button variant="outlined" size="large">
+                Secondary
+              </Button>
+            </Box>
           </CardContent>
         </Card>
-      ))}
-    </div>
-  );
-}`
-    } else {
-      return `// Generated component for: ${request}
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-
-export function GeneratedComponent() {
-  return (
-    <Card className="w-full max-w-md mx-auto">
-      <CardHeader>
-        <CardTitle>Custom Component</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p>This component was generated based on: "{request}"</p>
-        <Button className="mt-4">Interact</Button>
-      </CardContent>
-    </Card>
-  );
-}`
+      );
     }
-  }
-
-  const generateSampleComponent = (request: string): React.ReactNode => {
-    const lowerRequest = request.toLowerCase()
     
     if (lowerRequest.includes('login') || lowerRequest.includes('form')) {
       return (
-        <Card className="w-full max-w-md mx-auto">
-          <div className="p-6">
-            <h3 className="text-lg font-semibold mb-4">Sign In</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Email</label>
-                <Input type="email" placeholder="Enter your email" className="mt-1" />
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Password</label>
-                <Input type="password" placeholder="Enter your password" className="mt-1" />
-              </div>
-              <Button className="w-full">Sign In</Button>
-              <div className="text-center">
-                <a href="#" className="text-sm text-blue-600 hover:underline">Forgot password?</a>
-              </div>
-            </div>
-          </div>
+        <Card sx={{ maxWidth: 400, mx: 'auto', borderRadius: 3, elevation: 3 }}>
+          <CardContent sx={{ p: 4 }}>
+            <Typography variant="h4" component="h1" sx={{ mb: 3, fontWeight: 600 }}>
+              Sign In
+            </Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <TextField
+                label="Email"
+                type="email"
+                variant="outlined"
+                fullWidth
+                placeholder="Enter your email"
+              />
+              <TextField
+                label="Password"
+                type="password"
+                variant="outlined"
+                fullWidth
+                placeholder="Enter your password"
+              />
+              <Button variant="contained" size="large" fullWidth>
+                Sign In
+              </Button>
+              <Box sx={{ textAlign: 'center' }}>
+                <Button variant="text" size="small">
+                  Forgot password?
+                </Button>
+              </Box>
+            </Box>
+          </CardContent>
         </Card>
-      )
-    } else if (lowerRequest.includes('dashboard') || lowerRequest.includes('stats')) {
-      return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-6">
-          <Card>
-            <div className="p-4">
-              <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Users</h3>
-              <div className="text-2xl font-bold text-blue-600">2,350</div>
-              <div className="text-sm text-green-600">+12% from last month</div>
-            </div>
-          </Card>
-          <Card>
-            <div className="p-4">
-              <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Revenue</h3>
-              <div className="text-2xl font-bold text-green-600">$45,231</div>
-              <div className="text-sm text-green-600">+8% from last month</div>
-            </div>
-          </Card>
-          <Card>
-            <div className="p-4">
-              <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Orders</h3>
-              <div className="text-2xl font-bold text-purple-600">1,234</div>
-              <div className="text-sm text-green-600">+23% from last month</div>
-            </div>
-          </Card>
-          <Card>
-            <div className="p-4">
-              <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Growth Rate</h3>
-              <div className="text-2xl font-bold text-orange-600">12.5%</div>
-              <div className="text-sm text-green-600">+2% from last month</div>
-            </div>
-          </Card>
-        </div>
-      )
+      );
     } else {
       return (
-        <Card className="w-full max-w-md mx-auto">
-          <div className="p-6">
-            <h3 className="text-lg font-semibold mb-2">Custom Component</h3>
-            <p className="text-gray-600 dark:text-gray-400 mb-4">
+        <Card sx={{ maxWidth: 400, mx: 'auto', borderRadius: 3, elevation: 2 }}>
+          <CardContent sx={{ p: 4 }}>
+            <Typography variant="h5" component="h2" sx={{ mb: 2, fontWeight: 600 }}>
+              Custom Component
+            </Typography>
+            <Typography variant="body1" sx={{ mb: 3, color: 'text.secondary' }}>
               Generated based on: &quot;{request}&quot;
-            </p>
-            <p className="text-sm text-gray-500 dark:text-gray-500 mb-4">
-              This is a demonstration of dynamic component generation. 
-              The AI will create more sophisticated components based on your specific requirements.
-            </p>
-            <Button>Try Interaction</Button>
-          </div>
+            </Typography>
+            <Typography variant="body2" sx={{ mb: 3, color: 'text.secondary' }}>
+              This component follows Material Design 3 principles including 
+              proper typography, spacing, colors, and interaction states.
+            </Typography>
+            <Button variant="contained">
+              Try Interaction
+            </Button>
+          </CardContent>
         </Card>
-      )
+      );
     }
-  }
+  };
+
+  const chatDrawerWidth = 400;
 
   return (
-    <div className="h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">
+    <Box sx={{ 
+      display: 'flex', 
+      flexDirection: 'column', 
+      height: '100vh',
+      backgroundColor: theme.palette.background.default,
+    }}>
       {/* App Header */}
       <AppHeader />
       
-      <div className="flex-1 flex overflow-hidden">
-        {/* Mobile Chat Toggle */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="fixed top-20 left-4 z-50 lg:hidden"
-          onClick={() => setIsChatOpen(!isChatOpen)}
-        >
-          {isChatOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
-
-        {/* Chat Panel */}
-        <div
-          className={cn(
-            "w-full lg:w-1/3 xl:w-1/4 flex-shrink-0 transition-transform duration-300 ease-in-out",
-            "lg:translate-x-0 lg:relative lg:z-auto",
-            isChatOpen
-              ? "translate-x-0 fixed inset-y-0 left-0 z-40 top-16"
-              : "-translate-x-full fixed inset-y-0 left-0 z-40 top-16"
-          )}
-        >
-          <Card className="h-full rounded-none lg:rounded-r-lg border-0 lg:border-r lg:border-t lg:border-b">
+      <Box sx={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+        {/* Desktop Chat Panel */}
+        {!isMobile && (
+          <Paper
+            sx={{
+              width: chatDrawerWidth,
+              flexShrink: 0,
+              backgroundColor: theme.palette.surface.main,
+              borderRight: `1px solid ${theme.palette.outline.variant}`,
+              borderRadius: 0,
+            }}
+          >
             <ChatPanel
               messages={messages}
               onSendMessage={handleSendMessage}
               isLoading={isLoading}
+              onImageDrop={(file, dataUrl) => {
+                setPendingImage({ file, dataUrl });
+              }}
+              externalImage={pendingImage}
+              onExternalImageProcessed={() => {
+                setPendingImage(null);
+              }}
             />
-          </Card>
-        </div>
-
-        {/* Overlay for mobile */}
-        {isChatOpen && (
-          <div
-            className="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden top-16"
-            onClick={() => setIsChatOpen(false)}
-          />
+          </Paper>
         )}
 
+        {/* Mobile Chat Drawer */}
+        <Drawer
+          variant="temporary"
+          anchor="left"
+          open={isMobile && isChatOpen}
+          onClose={() => setIsChatOpen(false)}
+          ModalProps={{
+            keepMounted: true,
+          }}
+          sx={{
+            display: { xs: 'block', lg: 'none' },
+            '& .MuiDrawer-paper': {
+              width: chatDrawerWidth,
+              backgroundColor: theme.palette.surface.main,
+            },
+          }}
+        >
+          <ChatPanel
+            messages={messages}
+            onSendMessage={handleSendMessage}
+            isLoading={isLoading}
+            onImageDrop={(file, dataUrl) => {
+              setPendingImage({ file, dataUrl });
+            }}
+            externalImage={pendingImage}
+            onExternalImageProcessed={() => {
+              setPendingImage(null);
+            }}
+          />
+        </Drawer>
+
         {/* UI Preview Panel */}
-        <div className="flex-1 lg:pl-0">
-          <Card className="h-full rounded-none lg:rounded-l-lg border-0 lg:border-l lg:border-t lg:border-b">
-            <UIPreviewPanel code={generatedCode}>
+        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <Paper
+            sx={{
+              flex: 1,
+              backgroundColor: theme.palette.surface.main,
+              borderRadius: 0,
+              overflow: 'hidden',
+            }}
+          >
+            <UIPreviewPanel 
+              code={generatedCode} 
+              isLoading={isLoading}
+            >
               {previewComponent}
             </UIPreviewPanel>
-          </Card>
-        </div>
-      </div>
-    </div>
-  )
+          </Paper>
+        </Box>
+      </Box>
+
+      {/* Mobile Chat FAB */}
+      {isMobile && (
+        <Zoom in={!isChatOpen}>
+          <Fab
+            color="primary"
+            sx={{
+              position: 'fixed',
+              bottom: 24,
+              right: 24,
+            }}
+            onClick={() => setIsChatOpen(true)}
+          >
+            <ChatIcon />
+          </Fab>
+        </Zoom>
+      )}
+    </Box>
+  );
 }

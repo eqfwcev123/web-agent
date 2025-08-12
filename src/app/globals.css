@@ -1,60 +1,234 @@
 @import "tailwindcss";
 
+/* Material Design 3 CSS Variables */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --card: #ffffff;
-  --card-foreground: #171717;
-  --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #171717;
-  --primary-foreground: #fafafa;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
-  --destructive-foreground: #fafafa;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #171717;
-  --radius: 0.5rem;
+  /* Material Design 3 Color System - Light */
+  --md-sys-color-primary: #6750A4;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #EADDFF;
+  --md-sys-color-on-primary-container: #21005D;
+  
+  --md-sys-color-secondary: #625B71;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #E8DEF8;
+  --md-sys-color-on-secondary-container: #1D192B;
+  
+  --md-sys-color-tertiary: #7D5260;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #FFD8E4;
+  --md-sys-color-on-tertiary-container: #31111D;
+  
+  --md-sys-color-error: #BA1A1A;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-error-container: #FFDAD6;
+  --md-sys-color-on-error-container: #410002;
+  
+  --md-sys-color-background: #FFFBFE;
+  --md-sys-color-on-background: #1D1B20;
+  --md-sys-color-surface: #FFFBFE;
+  --md-sys-color-on-surface: #1D1B20;
+  --md-sys-color-surface-variant: #E7E0EC;
+  --md-sys-color-on-surface-variant: #49454F;
+  
+  --md-sys-color-outline: #79747E;
+  --md-sys-color-outline-variant: #CAC4D0;
+  
+  /* Tailwind compatibility */
+  --background: #FFFBFE;
+  --foreground: #1D1B20;
+  --card: #FFFBFE;
+  --card-foreground: #1D1B20;
+  --popover: #FFFBFE;
+  --popover-foreground: #1D1B20;
+  --primary: #6750A4;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E8DEF8;
+  --secondary-foreground: #1D192B;
+  --muted: #F3EDF7;
+  --muted-foreground: #49454F;
+  --accent: #E8DEF8;
+  --accent-foreground: #1D192B;
+  --destructive: #BA1A1A;
+  --destructive-foreground: #FFFFFF;
+  --border: #CAC4D0;
+  --input: #E7E0EC;
+  --ring: #6750A4;
+  --radius: 12px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --card: #0a0a0a;
-    --card-foreground: #ededed;
-    --popover: #0a0a0a;
-    --popover-foreground: #ededed;
-    --primary: #ededed;
-    --primary-foreground: #0a0a0a;
-    --secondary: #1e293b;
-    --secondary-foreground: #f8fafc;
-    --muted: #1e293b;
-    --muted-foreground: #94a3b8;
-    --accent: #1e293b;
-    --accent-foreground: #f8fafc;
-    --destructive: #7f1d1d;
-    --destructive-foreground: #f8fafc;
-    --border: #1e293b;
-    --input: #1e293b;
-    --ring: #ededed;
+    /* Material Design 3 Color System - Dark */
+    --md-sys-color-primary: #D0BCFF;
+    --md-sys-color-on-primary: #21005D;
+    --md-sys-color-primary-container: #4F378B;
+    --md-sys-color-on-primary-container: #EADDFF;
+    
+    --md-sys-color-secondary: #CCC2DC;
+    --md-sys-color-on-secondary: #1D192B;
+    --md-sys-color-secondary-container: #4A4458;
+    --md-sys-color-on-secondary-container: #E8DEF8;
+    
+    --md-sys-color-tertiary: #EFB8C8;
+    --md-sys-color-on-tertiary: #31111D;
+    --md-sys-color-tertiary-container: #633B48;
+    --md-sys-color-on-tertiary-container: #FFD8E4;
+    
+    --md-sys-color-error: #FFB4AB;
+    --md-sys-color-on-error: #410002;
+    --md-sys-color-error-container: #93000A;
+    --md-sys-color-on-error-container: #FFDAD6;
+    
+    --md-sys-color-background: #141218;
+    --md-sys-color-on-background: #E6E0E9;
+    --md-sys-color-surface: #141218;
+    --md-sys-color-on-surface: #E6E0E9;
+    --md-sys-color-surface-variant: #49454F;
+    --md-sys-color-on-surface-variant: #CAC4D0;
+    
+    --md-sys-color-outline: #938F99;
+    --md-sys-color-outline-variant: #49454F;
+    
+    /* Tailwind compatibility */
+    --background: #141218;
+    --foreground: #E6E0E9;
+    --card: #141218;
+    --card-foreground: #E6E0E9;
+    --popover: #141218;
+    --popover-foreground: #E6E0E9;
+    --primary: #D0BCFF;
+    --primary-foreground: #21005D;
+    --secondary: #4A4458;
+    --secondary-foreground: #E8DEF8;
+    --muted: #211F26;
+    --muted-foreground: #CAC4D0;
+    --accent: #4A4458;
+    --accent-foreground: #E8DEF8;
+    --destructive: #FFB4AB;
+    --destructive-foreground: #410002;
+    --border: #49454F;
+    --input: #49454F;
+    --ring: #D0BCFF;
   }
 }
 
+/* Material Design 3 Typography */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Open Sans", "Helvetica Neue", sans-serif;
-  margin: 0;
-  padding: 0;
-  height: 100vh;
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: var(--md-sys-color-on-background);
+  background-color: var(--md-sys-color-background);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Material Design 3 Elevation Shadows */
+.md-elevation-1 {
+  box-shadow: 0px 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.md-elevation-2 {
+  box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1), 0px 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.md-elevation-3 {
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.07), 0px 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.md-elevation-4 {
+  box-shadow: 0px 10px 15px rgba(0, 0, 0, 0.1), 0px 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.md-elevation-5 {
+  box-shadow: 0px 20px 25px rgba(0, 0, 0, 0.1), 0px 10px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* Material Design 3 Motion Curves */
+.md-motion-standard {
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.md-motion-decelerate {
+  transition-timing-function: cubic-bezier(0, 0, 0.2, 1);
+}
+
+.md-motion-accelerate {
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Material Design 3 Focus Ring */
+.md-focus-ring:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* Material Design 3 Interactive States */
+.md-interactive {
+  position: relative;
   overflow: hidden;
+}
+
+.md-interactive::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+.md-interactive:hover::before {
+  opacity: 0.08;
+}
+
+.md-interactive:focus-visible::before {
+  opacity: 0.12;
+}
+
+.md-interactive:active::before {
+  opacity: 0.16;
+}
+
+/* Scrollbar styling for Material Design */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--md-sys-color-surface-variant);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--md-sys-color-outline-variant);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--md-sys-color-outline);
+}
+
+/* Utility classes */
+.surface-container {
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+}
+
+.surface-container-low {
+  background-color: color-mix(in srgb, var(--md-sys-color-surface) 96%, var(--md-sys-color-primary) 4%);
+}
+
+.surface-container-high {
+  background-color: color-mix(in srgb, var(--md-sys-color-surface) 92%, var(--md-sys-color-primary) 8%);
+}
+
+.surface-container-highest {
+  background-color: color-mix(in srgb, var(--md-sys-color-surface) 88%, var(--md-sys-color-primary) 12%);
 }
 
 * {
