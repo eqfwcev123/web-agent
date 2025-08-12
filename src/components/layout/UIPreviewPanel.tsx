@@ -22,6 +22,7 @@ import {
   Fullscreen as FullscreenIcon,
 } from '@mui/icons-material'
 import { DynamicComponentRenderer } from '@/components/preview/DynamicComponentRenderer'
+import { VSCodeEditor } from '@/components/editor/VSCodeEditor'
 
 interface UIPreviewPanelProps {
   children?: React.ReactNode
@@ -31,6 +32,19 @@ interface UIPreviewPanelProps {
 
 type ViewMode = 'preview' | 'code'
 type DeviceType = 'mobile' | 'tablet' | 'desktop'
+
+// Helper function to extract component name from generated code
+const extractComponentName = (code: string): string | null => {
+  // Look for function component pattern: function ComponentName or const ComponentName
+  const functionMatch = code.match(/(?:function|const)\s+([A-Z][a-zA-Z0-9]*)/);
+  if (functionMatch) return functionMatch[1];
+  
+  // Look for export default pattern
+  const exportMatch = code.match(/export\s+default\s+(?:function\s+)?([A-Z][a-zA-Z0-9]*)/);
+  if (exportMatch) return exportMatch[1];
+  
+  return null;
+};
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -261,18 +275,15 @@ export function UIPreviewPanel({ children, code, isLoading = false }: UIPreviewP
           <Box
             sx={{
               height: '100%',
-              backgroundColor: '#1e1e1e',
-              color: '#d4d4d4',
-              fontFamily: 'Monaco, Menlo, "Ubuntu Mono", monospace',
-              fontSize: '14px',
-              overflow: 'auto',
-              p: 2,
+              backgroundColor: theme.palette.mode === 'dark' ? '#1e1e1e' : '#ffffff',
+              overflow: 'hidden',
             }}
           >
             {code && code.trim() !== '' ? (
-              <pre style={{ margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>
-                {code}
-              </pre>
+              <VSCodeEditor 
+                generatedCode={code} 
+                componentName={extractComponentName(code) || "GeneratedComponent"} 
+              />
             ) : (
               <Box
                 sx={{
@@ -280,14 +291,19 @@ export function UIPreviewPanel({ children, code, isLoading = false }: UIPreviewP
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#888',
+                  color: theme.palette.text.secondary,
+                  textAlign: 'center',
                 }}
               >
-                <Typography variant="body2">
-                  {/* No code generated yet */}
-                  <br />
-                  {/* Start chatting with the AI agent to see the generated code here */}
-                </Typography>
+                <Box>
+                  <Box sx={{ fontSize: '4rem', mb: 2, opacity: 0.5 }}>💻</Box>
+                  <Typography variant="h6" gutterBottom>
+                    No Code Yet
+                  </Typography>
+                  <Typography variant="body2">
+                    Start chatting with the AI agent to see the generated code here
+                  </Typography>
+                </Box>
               </Box>
             )}
           </Box>
